@@ -12,7 +12,7 @@ class ExperienceItem(BaseModel):
     company: str
     role: str
     duration: str
-    highlights: str
+    highlights: list[str]
 
 class EducationItem(BaseModel):
     institution: str

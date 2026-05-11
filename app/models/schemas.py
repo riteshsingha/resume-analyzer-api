@@ -1,0 +1,40 @@
+from pydantic import BaseModel
+from typing import Optional
+
+class PersonalInfo(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    location: Optional[str] = None
+    linkedin: Optional[str] = None
+
+class ExperienceItem(BaseModel):
+    company: str
+    role: str
+    duration: str
+    highlights: str
+
+class EducationItem(BaseModel):
+    institution: str
+    degree: str
+    year: Optional[str] = None
+    gpa: Optional[str] = None    
+
+class ResumeAnalysis(BaseModel):
+    personal_info: PersonalInfo
+    summary: str
+    skills: list[str]
+    experience: list[ExperienceItem]
+    education: list[EducationItem]
+    overall_score: int
+    strength: list[str]
+    weakness: list[str]
+    improvement_suggestions: list[str]
+    ats_friendly: bool
+    ats_tips: list[str]
+
+class AnalyzeResponse(BaseModel):
+    success: bool
+    filename: str
+    analysis: Optional[ResumeAnalysis] = None
+    error: Optional[str] = None

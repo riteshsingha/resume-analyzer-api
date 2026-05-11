@@ -27,13 +27,13 @@ app.add_middleware(
 #Register routes
 app.include_router(analyze_router, prefix = "/api/v1", tags = ["Resume Analysis"])
 
-@app.get("/")
-def root():
-    return {
-        "message": "Resume Analyzer API is running",
-        "docs": "/docs",
-        "usage": "POST /api/v1/analyze with a PDF or TXT file"
-    }
+# @app.get("/")
+# def root():
+#     return {
+#         "message": "Resume Analyzer API is running",
+#         "docs": "/docs",
+#         "usage": "POST /api/v1/analyze with a PDF or TXT file"
+#     }
 
 @app.get("/health")
 def health_check():
@@ -47,4 +47,4 @@ def debug_key():
     else:
         return {"key_loaded": False, "hint": "Check your .env file"}
 
-app.mount("/", StaticFiles(directory="ui", html=True), name="static")
+app.mount("/", StaticFiles(directory="ui", html=True), name="ui")

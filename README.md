@@ -10,15 +10,8 @@ AI-powered resume analysis API built with **FastAPI** and **OpenAI GPT-4o-mini**
 - ATS compatibility check
 
 ## Tech Stack
-- Python 3.11+
+- Python 3.14+
 - FastAPI
 - OpenAI GPT-4o-mini
 - PyMuPDF (PDF parsing)
 - Pydantic (Data validation)
-
-## Setup
-
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/resume-analyzer-api.git
-   cd resume-analyzer-api

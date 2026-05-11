@@ -25,7 +25,7 @@ def build_analysis_prompt(resume_text: str) -> str:
                 "company": "Company Name",
                 "role": "job title",
                 "duration": "Start - End/Present"
-                "highlights": "Highlights of the role, achievements, and responsibilities in 2-3 sentences"
+                "highlights": ["bullet point 1", "bullet point 2"]   // must be an array of strings, never a plain string
             }}
         ],
         "education: [

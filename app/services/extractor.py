@@ -1,4 +1,7 @@
-import fitz
+
+import fitz # PyMuPDF library for PDF processing
+from docx import Document # python-docx library for Word document processing
+from io import BytesIO
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
     """Extract text from PDF bytes using PyMuPDF"""
@@ -30,6 +33,37 @@ def extract_text_from_txt(file_bytes: bytes) -> str:
     
     return text.strip()
 
+def extract_text_from_docx(file_bytes: bytes) -> str:
+    """Extract text from DOCX bytes using python-docx."""
+    text_parts = []
+    try:
+        doc = Document(BytesIO(file_bytes))
+        
+        #extract paragraphs
+        for paragraph in doc.paragraphs:
+            if paragraph.text.strip():
+                text_parts.append(paragraph.text.strip())
+
+        #extract texts from tables
+        for table in doc.tables:
+            for row in table.rows:
+                row_text = []
+                for cell in row.cells:
+                    cell_text = cell.text.strip()
+                    if cell_text:
+                        row_text.append(cell_text)
+                if row_text:
+                    text_parts.append(" | ".join(row_text))
+
+    except Exception as e:
+        raise ValueError(f"Failed to extract text from DOCX: {str(e)}")
+    
+    text = "\n".join(text_parts)
+    
+    if not text.strip():
+        raise ValueError("No text found in the DOCX file.")
+    
+    return text.strip()
 
 def extract_text(file_bytes: bytes, filename: str) -> str:
     """Route to appropriate extractor based on file extension."""
@@ -37,7 +71,9 @@ def extract_text(file_bytes: bytes, filename: str) -> str:
 
     if ext == "pdf":
         return extract_text_from_pdf(file_bytes)
+    elif ext == "docx":
+        return extract_text_from_docx(file_bytes)
     elif ext == "txt":
         return extract_text_from_txt(file_bytes)
     else:
-        raise ValueError(f"Unsupported file type: .{ext}. Please upload a PDF or TXT file.")
+        raise ValueError(f"Unsupported file type: .{ext}. Please upload a PDF or TXT or DOCX file.")

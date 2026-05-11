@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📄 Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Background Decorations -->
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+    <div class="floating-circle circle-4"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <span class="logo-emoji">📄✨</span>
+        <h1>Resume <span>Analyzer</span></h1>
+        <p>AI-powered resume analysis — get instant feedback & score!</p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Upload Card -->
+        <div class="upload-card" id="uploadCard">
+            <div class="upload-icon">📁</div>
+            <h2>Upload Your Resume</h2>
+            <p>Supports PDF, DOCX, and TXT files (max 5MB)</p>
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" />
+                <div class="file-btn">📎 Choose File</div>
+            </div>
+            <div class="selected-file" id="selectedFile">
+                <span id="fileName"></span>
+                <span class="remove-file" onclick="clearFile()">✕</span>
+            </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeResume()" disabled>
+            ✨ Analyze My Resume
+        </button>
+
+        <!-- Loading -->
+        <div class="loading-container" id="loadingContainer">
+            <div class="loader"></div>
+            <div class="loading-text">Analyzing your resume...</div>
+            <div class="loading-subtext">Our AI is reading every detail 🔍</div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-card" id="errorCard">
+            <div class="error-emoji">😿</div>
+            <p class="error-msg" id="errorMsg"></p>
+        </div>
+
+        <!-- Results -->
+        <div class="results-container" id="resultsContainer">
+
+            <!-- Score Section -->
+            <div class="score-section" id="scoreSection"></div>
+
+            <!-- Summary -->
+            <div class="info-card summary-card" id="summaryCard"></div>
+
+            <!-- Personal Info + Skills -->
+            <div class="info-grid" id="infoGrid"></div>
+
+            <!-- Experience -->
+            <div class="info-card exp-card" id="experienceCard"></div>
+
+            <!-- Education -->
+            <div class="info-card edu-card" id="educationCard"></div>
+
+            <!-- Strengths + Weaknesses -->
+            <div class="info-grid" id="feedbackGrid"></div>
+
+            <!-- Suggestions -->
+            <div class="info-card suggestions-card" id="suggestionsCard"></div>
+
+            <!-- ATS Section -->
+            <div class="ats-section" id="atsSection"></div>
+
+            <!-- Full JSON -->
+            <details class="json-toggle">
+                <summary>📦 View Full JSON Response</summary>
+                <pre id="jsonOutput"></pre>
+            </details>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Made with 💜 using FastAPI + GPT-4o-mini &nbsp;|&nbsp; Resume Analyzer v1.0
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

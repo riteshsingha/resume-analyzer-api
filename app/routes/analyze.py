@@ -7,7 +7,7 @@ from app.models.schemas import AnalyzeResponse
 
 router = APIRouter()
 
-ALLOWED_EXTENSIONS = {"pdf","txt"}
+ALLOWED_EXTENSIONS = {"pdf","txt","docx"}
 MAX_FILE_SIZE = 5 * 1024 * 1024 #5MB
 
 @router.post("/analyze", response_model=AnalyzeResponse)
@@ -20,7 +20,7 @@ async def analyze_resume_endpoint(file: UploadFile = File(...)):
     #Validate file extension
     ext = file.filename.lower().rsplit(".", 1)[-1] if "." in file.filename else ""
     if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(status_code=400, detail=f"Unsupported file type: .{ext}. Please upload a PDF or TXT file.")
+        raise HTTPException(status_code=400, detail=f"Unsupported file type: .{ext}. Please upload a PDF or TXT or DOCX file.")
 
     #Read file bytes
     file_bytes = await file.read()

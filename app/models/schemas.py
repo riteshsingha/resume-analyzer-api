@@ -27,8 +27,8 @@ class ResumeAnalysis(BaseModel):
     experience: list[ExperienceItem]
     education: list[EducationItem]
     overall_score: int
-    strength: list[str]
-    weakness: list[str]
+    strengths: list[str]
+    weaknesses: list[str]
     improvement_suggestions: list[str]
     ats_friendly: bool
     ats_tips: list[str]

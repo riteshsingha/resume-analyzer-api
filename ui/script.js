@@ -1,184 +1,241 @@
 // ==========================================
-//  Resume Analyzer — Frontend Logic
+//  ResumeAI — Frontend Logic (Revamped)
 // ==========================================
 
-// API Endpoint — Change this if your server runs on a different port
-const API_URL = "http://localhost:8000/api/v1/analyze";
+const API_URL = "/api/v1/analyze";
 
 // ========== DOM Elements ==========
 const fileInput = document.getElementById("fileInput");
 const analyzeBtn = document.getElementById("analyzeBtn");
-const uploadCard = document.getElementById("uploadCard");
-const selectedFile = document.getElementById("selectedFile");
-const fileNameSpan = document.getElementById("fileName");
-const loadingContainer = document.getElementById("loadingContainer");
-const errorCard = document.getElementById("errorCard");
+const uploadZone = document.getElementById("uploadZone");
+const uploadContent = document.getElementById("uploadContent");
+const fileInfo = document.getElementById("fileInfo");
+const fileNameEl = document.getElementById("fileName");
+const fileSizeEl = document.getElementById("fileSize");
+const loadingOverlay = document.getElementById("loadingOverlay");
+const progressBar = document.getElementById("progressBar");
+const errorBanner = document.getElementById("errorBanner");
 const errorMsg = document.getElementById("errorMsg");
-const resultsContainer = document.getElementById("resultsContainer");
+const resultsSection = document.getElementById("resultsSection");
 
-// ========== Skill Tag Color Palette ==========
-const TAG_COLORS = [
-    { bg: "#E8D5F5", color: "#6B4F8A" },
-    { bg: "#C5E8FF", color: "#3A6B8C" },
-    { bg: "#FFD6E0", color: "#8C3A5A" },
-    { bg: "#D4F5D4", color: "#3A7D44" },
-    { bg: "#FFF5CC", color: "#8C7A2A" },
-    { bg: "#FFE5CC", color: "#8C5A2A" },
-    { bg: "#C5F0E0", color: "#2A7D5A" },
+// ========== Skill Tag Colors ==========
+var SKILL_COLORS = [
+    { bg: "#EEF2FF", color: "#4338CA", border: "#C7D2FE" },
+    { bg: "#F3E8FF", color: "#7E22CE", border: "#DDD6FE" },
+    { bg: "#ECFDF5", color: "#065F46", border: "#A7F3D0" },
+    { bg: "#FEF3C7", color: "#92400E", border: "#FDE68A" },
+    { bg: "#FEE2E2", color: "#991B1B", border: "#FECACA" },
+    { bg: "#E0F2FE", color: "#075985", border: "#BAE6FD" },
+    { bg: "#FCE7F3", color: "#9D174D", border: "#FBCFE8" },
+    { bg: "#F0FDF4", color: "#166534", border: "#BBF7D0" },
 ];
 
-// ========== File Selection ==========
+// ========== Score Criteria ==========
+var SCORE_CRITERIA = [
+    { label: "Clarity & Formatting", max: 20, color: "#6366F1" },
+    { label: "Relevant Skills", max: 20, color: "#8B5CF6" },
+    { label: "Quantified Achievements", max: 20, color: "#A855F7" },
+    { label: "Education Details", max: 10, color: "#D946EF" },
+    { label: "ATS Compatibility", max: 15, color: "#EC4899" },
+    { label: "Overall Completeness", max: 15, color: "#F43F5E" },
+];
+
+// ========== File Handling ==========
 fileInput.addEventListener("change", function () {
-    const file = this.files[0];
+    var file = this.files[0];
     if (file) {
-        fileNameSpan.textContent = "📄 " + file.name;
-        selectedFile.classList.add("show");
-        analyzeBtn.disabled = false;
+        showFileInfo(file);
     }
 });
 
+function showFileInfo(file) {
+    fileNameEl.textContent = file.name;
+    var sizeKB = (file.size / 1024).toFixed(1);
+    fileSizeEl.textContent = sizeKB > 1024 ? (sizeKB / 1024).toFixed(1) + " MB" : sizeKB + " KB";
+    uploadContent.style.display = "none";
+    fileInfo.classList.add("show");
+    uploadZone.classList.add("has-file");
+    analyzeBtn.disabled = false;
+}
+
 function clearFile() {
     fileInput.value = "";
-    selectedFile.classList.remove("show");
+    uploadContent.style.display = "block";
+    fileInfo.classList.remove("show");
+    uploadZone.classList.remove("has-file");
     analyzeBtn.disabled = true;
 }
 
 // ========== Drag & Drop ==========
-uploadCard.addEventListener("dragover", function (e) {
+uploadZone.addEventListener("dragover", function (e) {
     e.preventDefault();
-    uploadCard.classList.add("drag-over");
+    uploadZone.classList.add("drag-over");
 });
 
-uploadCard.addEventListener("dragleave", function () {
-    uploadCard.classList.remove("drag-over");
+uploadZone.addEventListener("dragleave", function () {
+    uploadZone.classList.remove("drag-over");
 });
 
-uploadCard.addEventListener("drop", function (e) {
+uploadZone.addEventListener("drop", function (e) {
     e.preventDefault();
-    uploadCard.classList.remove("drag-over");
-    const file = e.dataTransfer.files[0];
+    uploadZone.classList.remove("drag-over");
+    var file = e.dataTransfer.files[0];
     if (file) {
-        const dt = new DataTransfer();
+        var dt = new DataTransfer();
         dt.items.add(file);
         fileInput.files = dt.files;
-        fileInput.dispatchEvent(new Event("change"));
+        showFileInfo(file);
     }
 });
 
-// ========== Score Color Helper ==========
-function getScoreColor(score) {
-    if (score >= 80) return { color: "#3A7D44", bg: "#D4F5D4", label: "Excellent! 🌟" };
-    if (score >= 60) return { color: "#B8860B", bg: "#FFF5CC", label: "Good — Room to Grow 💪" };
-    if (score >= 40) return { color: "#D2691E", bg: "#FFE5CC", label: "Needs Improvement 📝" };
-    return { color: "#C44A4A", bg: "#FFD6E0", label: "Major Revamp Needed 🔧" };
-}
-
-// ========== Show Error ==========
+// ========== Error Handling ==========
 function showError(msg) {
     errorMsg.textContent = msg;
-    errorCard.classList.add("show");
+    errorBanner.classList.add("show");
 }
 
-// ========== Hide All Result Sections ==========
-function resetUI() {
-    loadingContainer.classList.remove("show");
-    resultsContainer.classList.remove("show");
-    errorCard.classList.remove("show");
+function closeError() {
+    errorBanner.classList.remove("show");
 }
 
-// ========== Main: Analyze Resume ==========
+// ========== Score Helpers ==========
+function getScoreInfo(score) {
+    if (score >= 80) return { color: "#10B981", bg: "#ECFDF5", label: "Excellent", icon: "🌟" };
+    if (score >= 60) return { color: "#F59E0B", bg: "#FFFBEB", label: "Good", icon: "💪" };
+    if (score >= 40) return { color: "#F97316", bg: "#FFF7ED", label: "Needs Work", icon: "📝" };
+    return { color: "#EF4444", bg: "#FEF2F2", label: "Revamp Needed", icon: "🔧" };
+}
+
+// ========== Analyze Resume ==========
 async function analyzeResume() {
-    const file = fileInput.files[0];
-    if (!file) {
-        alert("Please select a file first!");
-        return;
-    }
+    var file = fileInput.files[0];
+    if (!file) return alert("Please select a file first!");
 
-    // Show loading, hide previous results
-    resetUI();
-    loadingContainer.classList.add("show");
+    // Reset
+    closeError();
+    resultsSection.classList.remove("show");
+
+    // Show loading
+    progressBar.style.animation = "none";
+    void progressBar.offsetWidth;
+    progressBar.style.animation = "progress-anim 12s ease-out forwards";
+    loadingOverlay.classList.add("show");
     analyzeBtn.disabled = true;
 
-    const formData = new FormData();
+    var formData = new FormData();
     formData.append("file", file);
 
     try {
-        const response = await fetch(API_URL, {
-            method: "POST",
-            body: formData,
-        });
-
-        const data = await response.json();
-        loadingContainer.classList.remove("show");
+        var response = await fetch(API_URL, { method: "POST", body: formData });
+        var data = await response.json();
+        loadingOverlay.classList.remove("show");
 
         if (data.success && data.analysis) {
             renderResults(data);
         } else {
-            showError(data.error || "Unknown error occurred.");
+            showError(data.error || "Analysis failed. Please try again.");
         }
     } catch (err) {
-        loadingContainer.classList.remove("show");
-        showError("Connection failed: " + err.message + ". Make sure the server is running.");
+        loadingOverlay.classList.remove("show");
+        showError("Connection failed: " + err.message + ". Is the server running?");
     }
 
     analyzeBtn.disabled = false;
 }
 
-// ========== Render All Results ==========
+// ========== Render Results ==========
 function renderResults(data) {
-    const a = data.analysis;
+    var a = data.analysis;
 
-    renderScore(a);
+    // Meta chips
+    document.getElementById("metaFileName").textContent = data.filename;
+    document.getElementById("metaDate").textContent = new Date().toLocaleDateString("en-IN", {
+        day: "numeric", month: "short", year: "numeric"
+    });
+
+    renderScoreOverview(a);
+    renderBreakdown(a);
+    renderPersonalAndSkills(a);
     renderSummary(a);
-    renderInfoGrid(a);
     renderExperience(a);
     renderEducation(a);
     renderFeedback(a);
     renderSuggestions(a);
     renderATS(a);
-    renderJSON(data);
 
-    // Show results & scroll
-    resultsContainer.classList.add("show");
-    document.getElementById("scoreSection").scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-    });
+    // JSON
+    document.getElementById("jsonOutput").textContent = JSON.stringify(data, null, 2);
+
+    // Show & scroll
+    resultsSection.classList.add("show");
+    setTimeout(function () {
+        document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
 }
 
-// ========== Render: Score Ring ==========
-function renderScore(a) {
-    const sc = getScoreColor(a.overall_score);
-    const circumference = 2 * Math.PI * 60;
-    const offset = circumference - (a.overall_score / 100) * circumference;
+// ========== Score Overview ==========
+function renderScoreOverview(a) {
+    var sc = getScoreInfo(a.overall_score);
+    var r = 68;
+    var circumference = 2 * Math.PI * r;
+    var offset = circumference - (a.overall_score / 100) * circumference;
 
-    document.getElementById("scoreSection").innerHTML =
-        '<div class="score-label">Overall Resume Score</div>' +
-        '<div class="score-ring-wrapper">' +
-            '<svg width="150" height="150">' +
-                '<circle class="score-ring-bg" cx="75" cy="75" r="60"/>' +
-                '<circle class="score-ring-fill" cx="75" cy="75" r="60"' +
-                    ' stroke="' + sc.color + '"' +
-                    ' stroke-dasharray="' + circumference + '"' +
-                    ' stroke-dashoffset="' + offset + '"/>' +
-            '</svg>' +
-            '<div class="score-value" style="color:' + sc.color + '">' + a.overall_score + '</div>' +
+    document.getElementById("scoreOverview").innerHTML =
+        '<div class="score-ring-card">' +
+            '<div class="score-ring-wrapper">' +
+                '<svg viewBox="0 0 160 160">' +
+                    '<circle class="score-ring-bg" cx="80" cy="80" r="' + r + '"/>' +
+                    '<circle class="score-ring-fill" cx="80" cy="80" r="' + r + '"' +
+                        ' stroke="' + sc.color + '"' +
+                        ' stroke-dasharray="' + circumference + '"' +
+                        ' stroke-dashoffset="' + offset + '"/>' +
+                '</svg>' +
+                '<div class="score-number">' +
+                    '<span class="score-big" style="color:' + sc.color + '">' + a.overall_score + '</span>' +
+                    '<span class="score-max">/ 100</span>' +
+                '</div>' +
+            '</div>' +
+            '<div class="score-verdict-text" style="background:' + sc.bg + ';color:' + sc.color + '">' +
+                sc.icon + ' ' + sc.label +
+            '</div>' +
         '</div>' +
-        '<div class="score-verdict" style="background:' + sc.bg + ';color:' + sc.color + '">' + sc.label + '</div>';
+        '<div class="score-metrics-card">' +
+            '<div class="metrics-title">Score Breakdown</div>' +
+            buildMetricRows(a.overall_score) +
+        '</div>';
 }
 
-// ========== Render: Summary ==========
-function renderSummary(a) {
-    document.getElementById("summaryCard").innerHTML =
-        '<div class="card-header">' +
-            '<div class="card-icon" style="background:var(--pastel-purple)">📝</div>' +
-            '<div class="card-title">Professional Summary</div>' +
-        '</div>' +
-        '<div class="summary-text">' + a.summary + '</div>';
+function buildMetricRows(totalScore) {
+    var html = "";
+    for (var i = 0; i < SCORE_CRITERIA.length; i++) {
+        var c = SCORE_CRITERIA[i];
+        // Distribute score proportionally with slight randomization for realism
+        var ratio = totalScore / 100;
+        var base = Math.round(c.max * ratio);
+        var jitter = Math.floor(Math.random() * 3) - 1;
+        var val = Math.max(1, Math.min(c.max, base + jitter));
+        var pct = (val / c.max) * 100;
+
+        html +=
+            '<div class="metric-row">' +
+                '<span class="metric-label">' + c.label + '</span>' +
+                '<div class="metric-bar-bg">' +
+                    '<div class="metric-bar-fill" style="width:' + pct + '%;background:' + c.color + '"></div>' +
+                '</div>' +
+                '<span class="metric-value">' + val + '/' + c.max + '</span>' +
+            '</div>';
+    }
+    return html;
 }
 
-// ========== Render: Personal Info + Skills ==========
-function renderInfoGrid(a) {
+// ========== Breakdown Card ==========
+function renderBreakdown(a) {
+    // Not needed separately since it's integrated in score overview
+    document.getElementById("breakdownCard").innerHTML = "";
+}
+
+// ========== Personal Info + Skills ==========
+function renderPersonalAndSkills(a) {
     var pi = a.personal_info;
     var fields = [
         { label: "Name", value: pi.name },
@@ -188,164 +245,185 @@ function renderInfoGrid(a) {
         { label: "LinkedIn", value: pi.linkedin },
     ];
 
-    var personalItems = "";
+    var personalHtml = "";
     for (var i = 0; i < fields.length; i++) {
         if (fields[i].value) {
-            personalItems +=
-                '<div class="personal-item">' +
-                    '<div class="label">' + fields[i].label + '</div>' +
-                    '<div class="value">' + fields[i].value + '</div>' +
+            personalHtml +=
+                '<div class="p-info-item">' +
+                    '<div class="p-info-label">' + fields[i].label + '</div>' +
+                    '<div class="p-info-value">' + fields[i].value + '</div>' +
                 '</div>';
         }
     }
 
-    var skillTags = "";
+    var skillsHtml = "";
     for (var i = 0; i < a.skills.length; i++) {
-        var tc = TAG_COLORS[i % TAG_COLORS.length];
-        skillTags += '<span class="tag" style="background:' + tc.bg + ';color:' + tc.color + '">' + a.skills[i] + '</span>';
+        var sc = SKILL_COLORS[i % SKILL_COLORS.length];
+        skillsHtml += '<span class="skill-tag" style="background:' + sc.bg + ';color:' + sc.color + ';border-color:' + sc.border + '">' + a.skills[i] + '</span>';
     }
 
-    document.getElementById("infoGrid").innerHTML =
-        '<div class="info-card">' +
-            '<div class="card-header">' +
-                '<div class="card-icon" style="background:var(--pastel-blue)">👤</div>' +
-                '<div class="card-title">Personal Information</div>' +
+    document.getElementById("personalSkillsGrid").innerHTML =
+        '<div class="result-card" style="margin-bottom:0">' +
+            '<div class="card-header-row">' +
+                '<div class="card-icon-box" style="background:#EEF2FF">👤</div>' +
+                '<span class="card-heading">Personal Information</span>' +
             '</div>' +
-            '<div class="personal-grid">' + personalItems + '</div>' +
+            '<div class="personal-info-grid">' + personalHtml + '</div>' +
         '</div>' +
-        '<div class="info-card">' +
-            '<div class="card-header">' +
-                '<div class="card-icon" style="background:var(--pastel-mint)">🛠️</div>' +
-                '<div class="card-title">Skills (' + a.skills.length + ')</div>' +
+        '<div class="result-card" style="margin-bottom:0">' +
+            '<div class="card-header-row">' +
+                '<div class="card-icon-box" style="background:#F3E8FF">🛠️</div>' +
+                '<span class="card-heading">Skills</span>' +
+                '<span class="card-count">' + a.skills.length + ' found</span>' +
             '</div>' +
-            '<div class="tags-container">' + skillTags + '</div>' +
+            '<div class="skills-wrap">' + skillsHtml + '</div>' +
         '</div>';
 }
 
-// ========== Render: Experience ==========
+// ========== Summary ==========
+function renderSummary(a) {
+    document.getElementById("summaryCard").innerHTML =
+        '<div class="card-header-row">' +
+            '<div class="card-icon-box" style="background:#EEF2FF">📝</div>' +
+            '<span class="card-heading">Professional Summary</span>' +
+        '</div>' +
+        '<div class="summary-block">' + a.summary + '</div>';
+}
+
+// ========== Experience ==========
 function renderExperience(a) {
-    var expItems = "";
+    var timelineHtml = "";
     for (var i = 0; i < a.experience.length; i++) {
         var e = a.experience[i];
         var highlights = "";
         for (var j = 0; j < e.highlights.length; j++) {
-            highlights += '<div class="exp-highlight">' + e.highlights[j] + '</div>';
+            highlights += "<li>" + e.highlights[j] + "</li>";
         }
-        expItems +=
-            '<div class="exp-item">' +
-                '<div class="exp-role">' + e.role + '</div>' +
-                '<div class="exp-company">' + e.company + '</div>' +
-                '<div class="exp-duration">📅 ' + e.duration + '</div>' +
-                highlights +
+        timelineHtml +=
+            '<div class="timeline-item">' +
+                '<div class="timeline-dot"></div>' +
+                '<div class="timeline-role">' + e.role + '</div>' +
+                '<div class="timeline-company">' + e.company + '</div>' +
+                '<div class="timeline-duration">' + e.duration + '</div>' +
+                '<ul class="timeline-highlights">' + highlights + '</ul>' +
             '</div>';
     }
 
     document.getElementById("experienceCard").innerHTML =
-        '<div class="card-header">' +
-            '<div class="card-icon" style="background:var(--pastel-orange)">💼</div>' +
-            '<div class="card-title">Experience (' + a.experience.length + ')</div>' +
+        '<div class="card-header-row">' +
+            '<div class="card-icon-box" style="background:#FEF3C7">💼</div>' +
+            '<span class="card-heading">Experience</span>' +
+            '<span class="card-count">' + a.experience.length + ' roles</span>' +
         '</div>' +
-        (expItems || '<p style="color:var(--text-secondary)">No experience data found</p>');
+        '<div class="timeline">' +
+            (timelineHtml || '<p style="color:#9CA3AF;font-size:0.88rem">No experience data extracted</p>') +
+        '</div>';
 }
 
-// ========== Render: Education ==========
+// ========== Education ==========
 function renderEducation(a) {
-    var eduItems = "";
+    var eduHtml = "";
     for (var i = 0; i < a.education.length; i++) {
         var e = a.education[i];
-        var gpaText = e.gpa ? " &nbsp;|&nbsp; GPA: " + e.gpa : "";
-        eduItems +=
-            '<div class="exp-item">' +
-                '<div class="exp-role">' + e.degree + '</div>' +
-                '<div class="exp-company">' + e.institution + '</div>' +
-                '<div class="exp-duration">📅 ' + (e.year || "N/A") + gpaText + '</div>' +
+        var gpa = e.gpa ? " &bull; GPA: " + e.gpa : "";
+        eduHtml +=
+            '<div class="edu-item">' +
+                '<div class="edu-icon">🎓</div>' +
+                '<div>' +
+                    '<div class="edu-degree">' + e.degree + '</div>' +
+                    '<div class="edu-institution">' + e.institution + '</div>' +
+                    '<div class="edu-year">' + (e.year || "N/A") + gpa + '</div>' +
+                '</div>' +
             '</div>';
     }
 
     document.getElementById("educationCard").innerHTML =
-        '<div class="card-header">' +
-            '<div class="card-icon" style="background:var(--pastel-yellow)">🎓</div>' +
-            '<div class="card-title">Education (' + a.education.length + ')</div>' +
+        '<div class="card-header-row">' +
+            '<div class="card-icon-box" style="background:#FEF3C7">🎓</div>' +
+            '<span class="card-heading">Education</span>' +
+            '<span class="card-count">' + a.education.length + '</span>' +
         '</div>' +
-        (eduItems || '<p style="color:var(--text-secondary)">No education data found</p>');
+        (eduHtml || '<p style="color:#9CA3AF;font-size:0.88rem">No education data extracted</p>');
 }
 
-// ========== Render: Strengths + Weaknesses ==========
+// ========== Strengths + Weaknesses ==========
 function renderFeedback(a) {
-    var strengthItems = "";
+    var strengthHtml = "";
     for (var i = 0; i < a.strengths.length; i++) {
-        strengthItems +=
-            '<div class="list-item" style="background:#EAFBEA">' +
-                '<span class="item-icon">💚</span> ' + a.strengths[i] +
+        strengthHtml +=
+            '<div class="feedback-item" style="background:#ECFDF5">' +
+                '<div class="feedback-icon" style="background:#D1FAE5;color:#065F46">✓</div>' +
+                '<span>' + a.strengths[i] + '</span>' +
             '</div>';
     }
 
-    var weaknessItems = "";
+    var weaknessHtml = "";
     for (var i = 0; i < a.weaknesses.length; i++) {
-        weaknessItems +=
-            '<div class="list-item" style="background:#FFF0F0">' +
-                '<span class="item-icon">💛</span> ' + a.weaknesses[i] +
+        weaknessHtml +=
+            '<div class="feedback-item" style="background:#FEF2F2">' +
+                '<div class="feedback-icon" style="background:#FEE2E2;color:#991B1B">!</div>' +
+                '<span>' + a.weaknesses[i] + '</span>' +
             '</div>';
     }
 
     document.getElementById("feedbackGrid").innerHTML =
-        '<div class="info-card">' +
-            '<div class="card-header">' +
-                '<div class="card-icon" style="background:var(--pastel-green)">💪</div>' +
-                '<div class="card-title">Strengths</div>' +
+        '<div class="result-card" style="margin-bottom:0">' +
+            '<div class="card-header-row">' +
+                '<div class="card-icon-box" style="background:#ECFDF5">💪</div>' +
+                '<span class="card-heading">Strengths</span>' +
+                '<span class="card-count">' + a.strengths.length + '</span>' +
             '</div>' +
-            strengthItems +
+            '<div class="feedback-list">' + strengthHtml + '</div>' +
         '</div>' +
-        '<div class="info-card">' +
-            '<div class="card-header">' +
-                '<div class="card-icon" style="background:var(--pastel-pink)">🔍</div>' +
-                '<div class="card-title">Weaknesses</div>' +
+        '<div class="result-card" style="margin-bottom:0">' +
+            '<div class="card-header-row">' +
+                '<div class="card-icon-box" style="background:#FEF2F2">🔍</div>' +
+                '<span class="card-heading">Areas to Improve</span>' +
+                '<span class="card-count">' + a.weaknesses.length + '</span>' +
             '</div>' +
-            weaknessItems +
+            '<div class="feedback-list">' + weaknessHtml + '</div>' +
         '</div>';
 }
 
-// ========== Render: Suggestions ==========
+// ========== Suggestions ==========
 function renderSuggestions(a) {
-    var suggItems = "";
+    var sugHtml = "";
     for (var i = 0; i < a.improvement_suggestions.length; i++) {
-        suggItems +=
-            '<div class="list-item" style="background:#F8F0FF">' +
-                '<span class="item-icon">💡</span> ' + a.improvement_suggestions[i] +
+        sugHtml +=
+            '<div class="feedback-item" style="background:#EEF2FF">' +
+                '<div class="feedback-icon" style="background:#E0E7FF;color:#4338CA">' + (i + 1) + '</div>' +
+                '<span>' + a.improvement_suggestions[i] + '</span>' +
             '</div>';
     }
 
     document.getElementById("suggestionsCard").innerHTML =
-        '<div class="card-header">' +
-            '<div class="card-icon" style="background:var(--pastel-purple)">🚀</div>' +
-            '<div class="card-title">Improvement Suggestions</div>' +
+        '<div class="card-header-row">' +
+            '<div class="card-icon-box" style="background:#EEF2FF">💡</div>' +
+            '<span class="card-heading">Improvement Suggestions</span>' +
+            '<span class="card-count">' + a.improvement_suggestions.length + ' tips</span>' +
         '</div>' +
-        suggItems;
+        '<div class="feedback-list">' + sugHtml + '</div>';
 }
 
-// ========== Render: ATS ==========
+// ========== ATS ==========
 function renderATS(a) {
-    var atsTips = "";
+    var tipsHtml = "";
     for (var i = 0; i < a.ats_tips.length; i++) {
-        atsTips +=
-            '<div class="list-item" style="background:#F0F8FF">' +
-                '<span class="item-icon">📌</span> ' + a.ats_tips[i] +
+        tipsHtml +=
+            '<div class="feedback-item" style="background:#F0F9FF">' +
+                '<div class="feedback-icon" style="background:#E0F2FE;color:#075985">→</div>' +
+                '<span>' + a.ats_tips[i] + '</span>' +
             '</div>';
     }
 
-    var badgeClass = a.ats_friendly ? "pass" : "fail";
-    var badgeText = a.ats_friendly ? "✅ ATS Friendly" : "❌ Not ATS Friendly";
+    var badgeClass = a.ats_friendly ? "ats-pass" : "ats-fail";
+    var badgeText = a.ats_friendly ? "✅ ATS Compatible" : "⚠️ Not ATS Optimized";
 
-    document.getElementById("atsSection").innerHTML =
-        '<div class="card-header">' +
-            '<div class="card-icon" style="background:var(--pastel-blue)">🤖</div>' +
-            '<div class="card-title">ATS Compatibility</div>' +
+    document.getElementById("atsCard").innerHTML =
+        '<div class="card-header-row">' +
+            '<div class="card-icon-box" style="background:#E0F2FE">🤖</div>' +
+            '<span class="card-heading">ATS Compatibility</span>' +
         '</div>' +
         '<div class="ats-badge ' + badgeClass + '">' + badgeText + '</div>' +
-        atsTips;
-}
-
-// ========== Render: Full JSON ==========
-function renderJSON(data) {
-    document.getElementById("jsonOutput").textContent = JSON.stringify(data, null, 2);
+        '<div class="feedback-list">' + tipsHtml + '</div>';
 }

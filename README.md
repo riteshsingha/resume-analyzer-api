@@ -1,187 +1,277 @@
-# Resume Analyzer API
+# 📄 Resume Analyzer API
 
-A small [FastAPI](https://fastapi.tiangolo.com/) service that accepts a resume as **PDF** or **plain text**, extracts the text, and returns a structured analysis from **OpenAI** (`gpt-4o-mini`), including ATS-oriented feedback and an overall score.
+An AI-powered resume analysis tool built with **FastAPI** and **GPT-4o-mini**. Upload a PDF, DOCX, or TXT resume and get back a structured analysis — including an overall score, skills extraction, experience breakdown, ATS compatibility check, strengths/weaknesses, and actionable improvement suggestions.
 
-## Features
+---
 
-- **POST `/api/v1/analyze`** — multipart upload of `.pdf` or `.txt` (max **5 MB**)
-- Text extraction via **PyMuPDF** for PDFs; UTF-8 / Latin-1 decoding for `.txt`
-- Structured JSON response validated with **Pydantic** (`ResumeAnalysis`)
-- Interactive docs at **`/docs`** (Swagger UI)
+## ✨ Features
 
-## Requirements
+- **Multi-format support** — PDF, DOCX, and TXT resumes
+- **AI-powered analysis** — Uses GPT-4o-mini to extract and evaluate resume content
+- **Structured scoring** — Overall score out of 100 based on clarity, skills, achievements, education, and ATS compatibility
+- **ATS compatibility check** — Flags issues that may prevent the resume from passing applicant tracking systems
+- **Strengths & weaknesses** — Concise, specific feedback per resume
+- **Improvement suggestions** — 3–7 actionable recommendations
+- **Frontend UI** — Clean drag-and-drop interface with results rendered inline
+- **Interactive docs** — Auto-generated Swagger UI at `/docs`
 
-- **Python 3.10+** (recommended)
-- An **OpenAI API key** with access to `gpt-4o-mini`
+---
 
-## Setup
+## 🗂️ Project Structure
 
-### 1. Clone and create a virtual environment
+```
+resume-analyzer-api/
+├── app/
+│   ├── models/
+│   │   └── schemas.py          # Pydantic models (request/response shapes)
+│   ├── prompts/
+│   │   └── resume_prompt.py    # System prompt + user prompt builder for GPT
+│   ├── routes/
+│   │   └── analyze.py          # POST /api/v1/analyze endpoint
+│   └── services/
+│       ├── analyzer.py         # OpenAI API call + response parsing
+│       └── extractor.py        # PDF / DOCX / TXT text extraction
+├── ui/
+│   ├── index.html              # Frontend entry point
+│   ├── script.js               # Fetch logic + result rendering
+│   └── styles.css              # UI styling
+├── main.py                     # FastAPI app setup, CORS, route registration
+├── test_api.py                 # Quick OpenAI connectivity test
+├── requirements.txt
+└── .env                        # API keys (not committed)
+```
 
-From a terminal, go to the project folder (adjust the path if yours differs):
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
 
 ```bash
-cd resume_analyzer
+git clone https://github.com/your-username/resume-analyzer-api.git
+cd resume-analyzer-api
 ```
 
-Create the virtual environment. On **macOS** and many **Linux** systems the command is `python3`; on **Windows** it is often `python`:
+### 2. Create and activate a virtual environment
 
 ```bash
-python3 -m venv venv
+python -m venv venv
+source venv/bin/activate        # macOS/Linux
+venv\Scripts\activate           # Windows
 ```
 
-If `python3` is not found on macOS, install **Python 3.10+** first—for example from [python.org/downloads/macos](https://www.python.org/downloads/macos/), or with [Homebrew](https://brew.sh/):
-
-```bash
-brew install python
-```
-
-Then run `python3 -m venv venv` again.
-
-**Activate the virtual environment**
-
-**Windows (PowerShell):**
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-**macOS (Terminal.app, iTerm, or integrated terminal in VS Code / Cursor):**
-
-```bash
-source venv/bin/activate
-```
-
-Your prompt should show `(venv)` when the environment is active. To leave it later, run `deactivate`.
-
-**Linux:**
-
-```bash
-source venv/bin/activate
-```
-
-### 2. Install dependencies
-
-The checked-in `requirements.txt` lists core file-handling packages. The app also needs FastAPI, Uvicorn, the OpenAI SDK, python-dotenv, and Pydantic. Install everything in one step:
-
-With the venv **activated**, install packages (same command on Windows, macOS, and Linux):
-
-```bash
-pip install --upgrade pip
-pip install fastapi "uvicorn[standard]" python-multipart PyMuPDF openai python-dotenv pydantic
-```
-
-Or install from `requirements.txt` and add the rest:
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
-pip install fastapi "uvicorn[standard]" openai python-dotenv pydantic
 ```
 
-### 3. Environment variables
+### 4. Set up environment variables
 
-Create a `.env` file in the project root (same folder as `main.py`).
-
-**macOS / Linux** (from the project root, after activating `venv`):
-
-```bash
-nano .env
-```
-
-Add a single line, save, and exit (`Ctrl+O`, Enter, `Ctrl+X` in nano):
+Create a `.env` file in the root directory:
 
 ```env
-OPENAI_API_KEY=sk-...
+OPENAI_API_KEY=sk-...your-key-here...
 ```
 
-Alternatively:
+You can verify the key is loaded correctly by hitting the debug endpoint after starting the server:
+
+```
+GET http://localhost:8000/debug/key
+```
+
+### 5. Start the server
 
 ```bash
-echo 'OPENAI_API_KEY=sk-your-key-here' > .env
+uvicorn main:app --reload
 ```
 
-On **Windows**, create `.env` in File Explorer or your editor and paste the same `OPENAI_API_KEY=...` line.
+The API will be available at `http://localhost:8000`.
 
-Never commit `.env` or real keys; `.gitignore` already excludes `.env`.
+---
 
-## Run the server
+## 🖥️ Using the Frontend
 
-From the project root, with the virtual environment **activated**:
+Open `ui/index.html` in your browser (or serve it via a local server like VS Code Live Server on port 5500).
 
-```bash
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+> **Important:** The frontend calls `http://localhost:8000/api/v1/analyze` directly. CORS middleware is configured in `main.py` to allow browser requests from any origin. If you change the API port, update `API_URL` at the top of `ui/script.js`.
+
+---
+
+## 📡 API Reference
+
+### `POST /api/v1/analyze`
+
+Upload a resume file and receive a structured analysis.
+
+**Request** — `multipart/form-data`
+
+| Field | Type   | Required | Description                    |
+|-------|--------|----------|--------------------------------|
+| file  | File   | ✅       | Resume file (PDF, DOCX, or TXT) |
+
+**Constraints**
+- Max file size: **5MB**
+- Supported extensions: `.pdf`, `.docx`, `.txt`
+
+**Response — `200 OK`**
+
+```json
+{
+  "success": true,
+  "filename": "ritesh_resume.pdf",
+  "analysis": {
+    "personal_info": {
+      "name": "Ritesh Das",
+      "email": "ritesh@example.com",
+      "phone": "+91-XXXXXXXXXX",
+      "location": "Agartala, India",
+      "linkedin": "https://linkedin.com/in/ritesh-das"
+    },
+    "summary": "Experienced AEM Developer with 4 years...",
+    "skills": ["AEM 6.5", "Java", "OSGi", "HTL", "Sling Models"],
+    "experience": [
+      {
+        "company": "Epsilon",
+        "role": "AEM Developer",
+        "duration": "Jun 2022 - Present",
+        "highlights": ["Led EU-AMEA site redesign across 15+ regional sites", "Resolved production security breach independently"]
+      }
+    ],
+    "education": [
+      {
+        "institution": "XYZ University",
+        "degree": "B.Tech Computer Science",
+        "year": "2022",
+        "gpa": null
+      }
+    ],
+    "overall_score": 78,
+    "strengths": ["Strong technical stack", "Quantified achievements"],
+    "weaknesses": ["Missing certifications section"],
+    "improvement_suggestions": ["Add a dedicated certifications section", "Quantify impact with metrics"],
+    "ats_friendly": true,
+    "ats_tips": ["Avoid tables in resume layout", "Use standard section headings"]
+  }
+}
 ```
 
-Then open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) to try the API (Safari, Chrome, or Firefox on macOS).
+**Error Response**
 
-Optional connectivity check (after `.env` is set):
+```json
+{
+  "success": false,
+  "filename": "resume.pdf",
+  "error": "No text found in the PDF."
+}
+```
+
+---
+
+### Other Endpoints
+
+| Method | Path          | Description                          |
+|--------|---------------|--------------------------------------|
+| GET    | `/`           | Root — confirms API is running       |
+| GET    | `/health`     | Health check                         |
+| GET    | `/debug/key`  | Verifies OpenAI API key is loaded    |
+| GET    | `/docs`       | Swagger UI (interactive API docs)    |
+
+---
+
+## ⚙️ Scoring Criteria
+
+The `overall_score` is out of 100, evaluated across:
+
+| Category                        | Points |
+|---------------------------------|--------|
+| Clarity & formatting            | 20     |
+| Relevant skills listed          | 20     |
+| Quantified achievements         | 20     |
+| Education details               | 10     |
+| ATS compatibility               | 15     |
+| Overall completeness            | 15     |
+
+---
+
+## 🐛 Known Issues & Fixes
+
+### Highlights rendering as individual characters
+
+**Symptom:** Experience highlights appear as one character per bullet (`L`, `e`, `d`...).
+
+**Cause:** The `highlights` field in `schemas.py` is typed as `str` instead of `List[str]`, and the GPT prompt returns it as a plain string. JavaScript's `for` loop over a string iterates characters.
+
+**Fix (schemas.py):**
+```python
+from typing import List
+
+class ExperienceItem(BaseModel):
+    highlights: List[str] = []   # was: highlights: str
+```
+
+**Fix (resume_prompt.py):** Update the prompt to explicitly specify highlights as an array:
+```
+"highlights": ["achievement 1", "achievement 2"]
+```
+
+**Fix (script.js):** Add a frontend guard as a safety net:
+```javascript
+var highlightList = Array.isArray(e.highlights)
+    ? e.highlights
+    : (e.highlights ? [e.highlights] : []);
+```
+
+---
+
+### Frontend shows "server is not running" despite API returning 200
+
+**Cause:** Missing CORS middleware. The browser blocks cross-origin responses even when the API succeeds.
+
+**Fix (main.py):**
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+---
+
+## 🧪 Testing
+
+To verify your OpenAI key and connectivity before running the full app:
 
 ```bash
 python test_api.py
 ```
 
-On macOS, if `python` is not on your PATH inside the venv, use `python3 test_api.py`.
-
-## API overview
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/` | Short usage message and links |
-| GET | `/health` | Health check |
-| GET | `/debug/key` | Whether `OPENAI_API_KEY` is loaded (shows only a short prefix — still treat keys as secret) |
-| POST | `/api/v1/analyze` | Upload `file` (PDF or TXT) and receive analysis JSON |
-
-### Example: analyze a resume with `curl`
-
-**Windows (cmd / PowerShell)** — line continuation uses `^`:
-
-```bash
-curl -X POST "http://127.0.0.1:8000/api/v1/analyze" ^
-  -H "accept: application/json" ^
-  -F "file=@C:\path\to\resume.pdf"
+Expected output:
+```
+✅ Success: Hello! How can I help you?
 ```
 
-**macOS / Linux (bash or zsh)** — use `\` at the end of each line (paths are typical macOS user folders):
+---
 
-```bash
-curl -X POST "http://127.0.0.1:8000/api/v1/analyze" \
-  -H "accept: application/json" \
-  -F "file=@/Users/yourname/Documents/resume.pdf"
-```
+## 📦 Tech Stack
 
-One line works everywhere:
+| Layer     | Technology                        |
+|-----------|-----------------------------------|
+| Backend   | FastAPI, Python 3.11+             |
+| AI Model  | OpenAI GPT-4o-mini                |
+| PDF       | PyMuPDF (fitz)                    |
+| DOCX      | python-docx                       |
+| Validation| Pydantic v2                       |
+| Server    | Uvicorn                           |
+| Frontend  | Vanilla HTML / CSS / JavaScript   |
 
-```bash
-curl -X POST "http://127.0.0.1:8000/api/v1/analyze" -H "accept: application/json" -F "file=@/Users/yourname/Documents/resume.pdf"
-```
+---
 
-### Success response shape
+## 📝 License
 
-The handler returns an `AnalyzeResponse`:
-
-- `success` — `true` on success
-- `filename` — original upload name
-- `analysis` — structured fields such as `personal_info`, `summary`, `skills`, `experience`, `education`, `overall_score`, `strength`, `weakness`, `improvement_suggestions`, `ats_friendly`, `ats_tips`
-
-On some failures (for example LLM errors), `success` may be `false` and `error` will contain a message.
-
-## Project layout
-
-```
-resume_analyzer/
-├── main.py                 # FastAPI app entrypoint
-├── requirements.txt
-├── app/
-│   ├── routes/analyze.py   # /analyze endpoint
-│   ├── services/
-│   │   ├── extractor.py    # PDF / TXT text extraction
-│   │   └── analyzer.py     # OpenAI call + JSON parsing
-│   ├── prompts/resume_prompt.py
-│   └── models/schemas.py   # Request/response models
-└── test_api.py             # Quick OpenAI connectivity check (optional)
-```
-
-## Notes
-
-- Resume text sent to the model is **truncated** around **15,000 characters** to stay within reasonable context limits.
-- **`test_api.py`** sends a minimal chat to OpenAI to verify your key and network; run with `python test_api.py` (or `python3 test_api.py` on macOS if needed) after activating the venv and configuring `.env`.
+MIT License. Feel free to use, modify, and distribute.

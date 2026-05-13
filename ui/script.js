@@ -17,6 +17,14 @@ const progressBar = document.getElementById("progressBar");
 const errorBanner = document.getElementById("errorBanner");
 const errorMsg = document.getElementById("errorMsg");
 const resultsSection = document.getElementById("resultsSection");
+const modelSelector = document.getElementById("modelSelector");
+const modelSelectorBtn = document.getElementById("modelSelectorBtn");
+const modelDropdown = document.getElementById("modelDropdown");
+const selectedModelLabelEl = document.getElementById("selectedModelLabel");
+const modelOptionEls = document.querySelectorAll(".model-option");
+
+let selectedModel = "gpt-4o-mini";
+let selectedModelLabel = "GPT-4o mini";
 
 // ========== Skill Tag Colors ==========
 var SKILL_COLORS = [
@@ -39,6 +47,38 @@ var SCORE_CRITERIA = [
     { label: "ATS Compatibility", max: 15, color: "#EC4899" },
     { label: "Overall Completeness", max: 15, color: "#F43F5E" },
 ];
+
+// ========== Model Selector ==========
+if (modelSelector && modelSelectorBtn && modelDropdown && selectedModelLabelEl && modelOptionEls.length) {
+    modelSelectorBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var isOpen = modelSelector.classList.toggle("open");
+        modelSelectorBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    for (var i = 0; i < modelOptionEls.length; i++) {
+        modelOptionEls[i].addEventListener("click", function () {
+            selectedModel = this.dataset.model;
+            selectedModelLabel = this.dataset.label;
+            selectedModelLabelEl.textContent = selectedModelLabel;
+
+            for (var j = 0; j < modelOptionEls.length; j++) {
+                modelOptionEls[j].classList.remove("active");
+            }
+            this.classList.add("active");
+
+            modelSelector.classList.remove("open");
+            modelSelectorBtn.setAttribute("aria-expanded", "false");
+        });
+    }
+
+    document.addEventListener("click", function (e) {
+        if (!modelSelector.contains(e.target)) {
+            modelSelector.classList.remove("open");
+            modelSelectorBtn.setAttribute("aria-expanded", "false");
+        }
+    });
+}
 
 // ========== File Handling ==========
 fileInput.addEventListener("change", function () {
@@ -124,6 +164,7 @@ async function analyzeResume() {
 
     var formData = new FormData();
     formData.append("file", file);
+    formData.append("model", selectedModel);
 
     try {
         var response = await fetch(API_URL, { method: "POST", body: formData });

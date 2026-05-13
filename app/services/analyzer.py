@@ -10,8 +10,15 @@ load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-def analyze_resume(resume_text: str) -> ResumeAnalysis:
-    """Send resume text to GPT-4o-mini and return structured analysis."""
+SUPPORTED_MODELS = (
+    "gpt-4o-mini",
+    "gpt-5-mini",
+    "gpt-5.4-mini",
+)
+
+
+def analyze_resume(resume_text: str, model: str = "gpt-4o-mini") -> ResumeAnalysis:
+    """Send resume text to selected GPT model and return structured analysis."""
 
     max_chars = 15000
     if len(resume_text) > max_chars:
@@ -19,15 +26,17 @@ def analyze_resume(resume_text: str) -> ResumeAnalysis:
 
     user_prompt = build_analysis_prompt(resume_text)
 
+    if model not in SUPPORTED_MODELS:
+        raise ValueError(f"Unsupported model '{model}'.")
+
     try:
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=model,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=0.3,
-            max_tokens=3000,
+            max_completion_tokens=3000,
             response_format={"type": "json_object"}
         )
 

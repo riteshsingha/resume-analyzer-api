@@ -166,33 +166,84 @@ async function analyzeResume() {
     formData.append("file", file);
     formData.append("model", selectedModel);
 
+    var data = null;
+
+    // ---- Network / API call ----
     try {
         var response = await fetch(API_URL, { method: "POST", body: formData });
-        var data = await response.json();
-        loadingOverlay.classList.remove("show");
 
-        if (data.success && data.analysis) {
-            renderResults(data);
-        } else {
-            showError(data.error || "Analysis failed. Please try again.");
+        var rawText = await response.text();
+        try {
+            data = JSON.parse(rawText);
+        } catch (parseErr) {
+            console.error("[ResumeAI] Server did not return JSON. Raw response:", rawText);
+            loadingOverlay.classList.remove("show");
+            analyzeBtn.disabled = false;
+            showError("Server returned a non-JSON response (HTTP " + response.status + "). See console for details.");
+            return;
         }
-    } catch (err) {
+
+        if (!response.ok) {
+            console.error("[ResumeAI] API error response:", data);
+            loadingOverlay.classList.remove("show");
+            analyzeBtn.disabled = false;
+            showError("API error " + response.status + ": " + (data && (data.detail || data.error) ? (data.detail || data.error) : "Request failed."));
+            return;
+        }
+    } catch (networkErr) {
+        console.error("[ResumeAI] Network/fetch failure:", networkErr);
         loadingOverlay.classList.remove("show");
-        showError("Connection failed: " + err.message + ". Is the server running?");
+        analyzeBtn.disabled = false;
+        showError("Connection failed: " + networkErr.message + ". Is the server running?");
+        return;
+    }
+
+    loadingOverlay.classList.remove("show");
+
+    if (!data || !data.success || !data.analysis) {
+        console.warn("[ResumeAI] API responded but payload is unusable:", data);
+        showError((data && data.error) || "Analysis failed. Please try again.");
+        analyzeBtn.disabled = false;
+        return;
+    }
+
+    // ---- Rendering (separate from network error path) ----
+    try {
+        renderResults(data);
+    } catch (renderErr) {
+        console.error("[ResumeAI] Render failure. Payload was:", data);
+        console.error("[ResumeAI] Render error:", renderErr);
+        showError("Failed to render results: " + renderErr.message + ". Open DevTools Console for details.");
     }
 
     analyzeBtn.disabled = false;
 }
 
 // ========== Render Results ==========
+function setText(id, value) {
+    var el = document.getElementById(id);
+    if (!el) {
+        throw new Error("Missing DOM element with id '" + id + "'. Your index.html may be out of date — hard-refresh the page (Ctrl+F5).");
+    }
+    el.textContent = value == null ? "" : value;
+}
+
+function setHTML(id, value) {
+    var el = document.getElementById(id);
+    if (!el) {
+        throw new Error("Missing DOM element with id '" + id + "'. Your index.html may be out of date — hard-refresh the page (Ctrl+F5).");
+    }
+    el.innerHTML = value;
+    return el;
+}
+
 function renderResults(data) {
     var a = data.analysis;
 
-    // Meta chips
-    document.getElementById("metaFileName").textContent = data.filename;
-    document.getElementById("metaDate").textContent = new Date().toLocaleDateString("en-IN", {
+    setText("metaFileName", data.filename);
+    setText("metaDate", new Date().toLocaleDateString("en-IN", {
         day: "numeric", month: "short", year: "numeric"
-    });
+    }));
 
     renderScoreOverview(a);
     renderBreakdown(a);
@@ -204,13 +255,12 @@ function renderResults(data) {
     renderSuggestions(a);
     renderATS(a);
 
-    // JSON
-    document.getElementById("jsonOutput").textContent = JSON.stringify(data, null, 2);
+    setText("jsonOutput", JSON.stringify(data, null, 2));
 
-    // Show & scroll
     resultsSection.classList.add("show");
     setTimeout(function () {
-        document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        var rs = document.getElementById("resultsSection");
+        if (rs) rs.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 100);
 }
 

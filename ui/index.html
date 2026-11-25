@@ -3,14 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Analyzer — AI-Powered Resume Intelligence</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="description" content="A thoughtful AI powered resume review with clear scoring, ATS feedback, and practical ways to strengthen your next application.">
+    <meta name="theme-color" content="#f7f5f2">
+    <title>ResumeAI — A clearer next step</title>
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("resume-analyzer-theme"); } catch (_) {}
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="redesign.css">
 </head>
 <body>
+    <a class="skip-link" href="#upload">Skip to resume upload</a>
 
     <!-- ===== Navbar ===== -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <div class="nav-content">
             <div class="nav-brand">
                 <div class="brand-icon">
@@ -19,24 +33,35 @@
                         <path d="M8 7h8M8 11h8M8 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
                 </div>
-                <span class="brand-text">Resume<span class="brand-accent">AI</span></span>
+                <span class="brand-text">resume<span class="brand-accent">ai</span></span>
             </div>
             <div class="nav-links">
-                <a href="#upload" class="nav-link active">Analyze</a>
+                <a href="#upload" class="nav-link active" aria-current="location">Analyze</a>
                 <a href="#how-it-works" class="nav-link">How it Works</a>
                 <div class="model-selector" id="modelSelector">
-                    <button class="model-selector-btn" id="modelSelectorBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                    <button class="model-selector-btn" id="modelSelectorBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="modelDropdown">
                         <span id="selectedModelLabel">GPT-4o mini</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                             <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </button>
                     <div class="model-dropdown" id="modelDropdown" role="menu">
-                        <button class="model-option active" type="button" data-model="gpt-4o-mini" data-label="GPT-4o mini" role="menuitem">GPT-4o mini</button>
-                        <button class="model-option" type="button" data-model="gpt-5-mini" data-label="GPT-5 mini" role="menuitem">GPT-5 mini</button>
-                        <button class="model-option" type="button" data-model="gpt-5.4-mini" data-label="GPT-5.4 mini" role="menuitem">GPT-5.4 mini</button>
+                        <button class="model-option active" type="button" tabindex="0" data-model="gpt-4o-mini" data-label="GPT-4o mini" role="menuitemradio" aria-checked="true">GPT-4o mini</button>
+                        <button class="model-option" type="button" tabindex="-1" data-model="gpt-4.1-mini" data-label="GPT-4.1 mini" role="menuitemradio" aria-checked="false">GPT-4.1 mini</button>
+                        <button class="model-option" type="button" tabindex="-1" data-model="gpt-5-mini" data-label="GPT-5 mini" role="menuitemradio" aria-checked="false">GPT-5 mini</button>
+                        <button class="model-option" type="button" tabindex="-1" data-model="gpt-5.4-mini" data-label="GPT-5.4 mini" role="menuitemradio" aria-checked="false">GPT-5.4 mini</button>
+                        <button class="model-option" type="button" tabindex="-1" data-model="gpt-5.4" data-label="GPT-5.4" role="menuitemradio" aria-checked="false">GPT-5.4</button>
+                        <button class="model-option" type="button" tabindex="-1" data-model="gpt-5.4-nano" data-label="GPT-5.4 nano" role="menuitemradio" aria-checked="false">GPT-5.4 nano</button>
                     </div>
                 </div>
+                <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode">
+                    <span class="theme-toggle-label" id="themeToggleLabel">Light</span>
+                    <span class="theme-toggle-track" aria-hidden="true">
+                        <svg class="theme-icon theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <svg class="theme-icon theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.2A8.5 8.5 0 018.8 3.8 8.5 8.5 0 1020.2 15.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="theme-toggle-thumb"></span>
+                    </span>
+                </button>
             </div>
         </div>
     </nav>
@@ -44,22 +69,20 @@
     <!-- ===== Hero Section ===== -->
     <section class="hero" id="upload">
         <div class="hero-bg-grid"></div>
+        <div class="hero-layout">
         <div class="hero-content">
-            <div class="hero-badge">
-                <span class="pulse-dot"></span>
-                AI-Powered Analysis
-            </div>
+            <p class="hero-eyebrow"><span class="eyebrow-spark" aria-hidden="true">✳</span> A calmer way to move your career forward</p>
             <h1 class="hero-title">
-                Understand your resume<br>
-                <span class="gradient-text">like never before.</span>
+                Your experience,<br>
+                <span class="gradient-text">seen clearly.</span>
             </h1>
             <p class="hero-subtitle">
-                Get instant AI-powered feedback, ATS compatibility scoring, and actionable improvements — all in seconds.
+                A thoughtful resume review with practical feedback on your story, strengths, and ATS readiness.
             </p>
 
             <!-- Upload Zone -->
             <div class="upload-zone" id="uploadZone">
-                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" />
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" aria-label="Choose a resume file" />
                 <div class="upload-zone-content" id="uploadContent">
                     <div class="upload-icon-wrapper">
                         <svg class="upload-icon" width="40" height="40" viewBox="0 0 24 24" fill="none">
@@ -81,7 +104,7 @@
                         <span class="file-name" id="fileName">No file selected</span>
                         <span class="file-size" id="fileSize">0 KB</span>
                     </div>
-                    <button class="file-remove" id="fileRemove" onclick="clearFile()">
+                    <button class="file-remove" id="fileRemove" onclick="clearFile()" aria-label="Remove selected file" type="button">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                             <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                         </svg>
@@ -96,22 +119,81 @@
                 </svg>
                 Analyze Resume
             </button>
+            <p class="analysis-privacy">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Your resume is sent to OpenAI to generate this report. Choose a model from the menu above.
+            </p>
 
             <!-- Stats Bar -->
             <div class="stats-bar">
                 <div class="stat-item">
-                    <span class="stat-value">10+</span>
-                    <span class="stat-label">Data Points</span>
+                    <span class="stat-value">01</span>
+                    <span class="stat-label">Clear review</span>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
-                    <span class="stat-value">&lt; 15s</span>
-                    <span class="stat-label">Analysis Time</span>
+                    <span class="stat-value">03</span>
+                    <span class="stat-label">File formats</span>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
-                    <span class="stat-value">ATS</span>
-                    <span class="stat-label">Compatibility</span>
+                    <span class="stat-value">AI</span>
+                    <span class="stat-label">Actionable notes</span>
+                </div>
+            </div>
+        </div>
+        <aside class="report-preview" aria-label="Illustrative example of an analysis report">
+            <div class="preview-topline">
+                <span class="preview-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.75h8l4 4v12.5H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.75v4h4M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                <div><strong>Example report</strong><span>Illustrative scores</span></div>
+                <span class="preview-kebab" aria-hidden="true">•••</span>
+            </div>
+            <div class="preview-tabs" role="tablist" aria-label="Example report sections">
+                <button class="preview-tab" id="previewTabScore" type="button" role="tab" aria-selected="true" aria-controls="previewPanelScore" tabindex="0">Score</button>
+                <button class="preview-tab" id="previewTabAts" type="button" role="tab" aria-selected="false" aria-controls="previewPanelAts" tabindex="-1">ATS review</button>
+                <button class="preview-tab" id="previewTabTips" type="button" role="tab" aria-selected="false" aria-controls="previewPanelTips" tabindex="-1">Suggestions</button>
+            </div>
+            <div class="preview-panel" id="previewPanelScore" role="tabpanel" aria-labelledby="previewTabScore" tabindex="0">
+            <div class="preview-score">
+                <div><span class="preview-overline">Resume score</span><div class="preview-number">78<span>/100</span></div></div>
+                <div class="preview-grade"><span class="grade-dot"></span>Good foundation</div>
+            </div>
+            <div class="preview-divider"></div>
+            <div class="preview-section-head"><strong>Review criteria</strong><span>Weighted score</span></div>
+            <div class="preview-metric"><span>Clarity and format</span><div><i style="--value:82%"></i></div><b>16/20</b></div>
+            <div class="preview-metric"><span>Relevant skills</span><div><i style="--value:75%"></i></div><b>15/20</b></div>
+            <div class="preview-metric"><span>Achievements</span><div><i style="--value:70%"></i></div><b>14/20</b></div>
+            <div class="preview-metric"><span>Education</span><div><i style="--value:80%"></i></div><b>8/10</b></div>
+            <div class="preview-metric"><span>ATS readiness</span><div><i style="--value:80%"></i></div><b>12/15</b></div>
+            <div class="preview-metric"><span>Completeness</span><div><i style="--value:87%"></i></div><b>13/15</b></div>
+            <div class="preview-note"><span class="note-check" aria-hidden="true">✓</span><span><strong>ATS review included</strong><small>See compatibility notes and practical fixes</small></span></div>
+            </div>
+            <div class="preview-panel preview-sample-list" id="previewPanelAts" role="tabpanel" aria-labelledby="previewTabAts" tabindex="0" hidden>
+                <div class="sample-status"><span class="sample-status-mark" aria-hidden="true">✓</span><span><strong>Example ATS check</strong><small>Illustrative result only</small></span></div>
+                <ul>
+                    <li><span>Section headings</span><strong>Standard</strong></li>
+                    <li><span>Document structure</span><strong>Readable</strong></li>
+                    <li><span>Contact details</span><strong>Detected</strong></li>
+                </ul>
+                <p>ATS feedback highlights formatting choices that can make a resume harder to parse.</p>
+            </div>
+            <div class="preview-panel preview-sample-list" id="previewPanelTips" role="tabpanel" aria-labelledby="previewTabTips" tabindex="0" hidden>
+                <div class="sample-status"><span class="sample-status-mark" aria-hidden="true">↗</span><span><strong>Example improvements</strong><small>Illustrative suggestions</small></span></div>
+                <ul>
+                    <li><span>Quantify project outcomes</span><strong>Impact</strong></li>
+                    <li><span>Match skills to experience</span><strong>Relevance</strong></li>
+                    <li><span>Use standard section titles</span><strong>ATS</strong></li>
+                </ul>
+                <p>Suggestions are tailored to the content found in the uploaded resume.</p>
+            </div>
+        </aside>
+        </div>
+        <div class="error-banner" id="errorBanner" role="alert" aria-live="assertive">
+            <div class="section-container">
+                <div class="error-content">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span id="errorMsg">Something went wrong.</span>
+                    <button class="error-close" onclick="closeError()" aria-label="Dismiss message" type="button">×</button>
                 </div>
             </div>
         </div>
@@ -120,7 +202,11 @@
     <!-- ===== How It Works ===== -->
     <section class="how-section" id="how-it-works">
         <div class="section-container">
-            <h2 class="section-title">How It Works</h2>
+            <div class="section-intro">
+                <p class="section-kicker">A simple, considered process</p>
+                <h2 class="section-title">From document to direction.</h2>
+                <p class="section-description">Keep control at every step. Choose a file, choose a model, and decide what to do with the feedback.</p>
+            </div>
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-number">01</div>
@@ -129,6 +215,7 @@
                     </div>
                     <h3>Upload</h3>
                     <p>Drop your resume in PDF, DOCX, or TXT format</p>
+                    <button class="step-action" type="button" data-step-action="upload">Choose a file</button>
                 </div>
                 <div class="step-connector">
                     <svg width="40" height="2"><line x1="0" y1="1" x2="40" y2="1" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="4"/></svg>
@@ -139,7 +226,8 @@
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                     </div>
                     <h3>AI Analysis</h3>
-                    <p>Your selected GPT model extracts and evaluates every detail</p>
+                    <p>Your selected model reviews the resume against six scoring criteria</p>
+                    <button class="step-action" type="button" data-step-action="model">Choose a model</button>
                 </div>
                 <div class="step-connector">
                     <svg width="40" height="2"><line x1="0" y1="1" x2="40" y2="1" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="4"/></svg>
@@ -151,36 +239,26 @@
                     </div>
                     <h3>Get Results</h3>
                     <p>Visual score, strengths, gaps & actionable tips</p>
+                    <button class="step-action" type="button" data-step-action="analyze">Analyze a resume</button>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ===== Loading Overlay ===== -->
-    <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite" aria-label="Analyzing resume">
         <div class="loading-card">
             <div class="loading-spinner">
                 <svg width="56" height="56" viewBox="0 0 56 56">
                     <circle cx="28" cy="28" r="24" fill="none" stroke="#E5E7EB" stroke-width="4"/>
                     <circle cx="28" cy="28" r="24" fill="none" stroke="url(#spinner-grad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="100 51" class="spinner-arc"/>
-                    <defs><linearGradient id="spinner-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs>
+                    <defs><linearGradient id="spinner-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A82055"/><stop offset="100%" stop-color="#c22563"/></linearGradient></defs>
                 </svg>
             </div>
             <h3 class="loading-title">Analyzing Your Resume</h3>
-            <p class="loading-subtitle">Extracting data & generating insights...</p>
+            <p class="loading-subtitle">Reading your resume and preparing a focused review…</p>
             <div class="loading-progress">
-                <div class="loading-progress-bar" id="progressBar"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===== Error Banner ===== -->
-    <div class="error-banner" id="errorBanner">
-        <div class="section-container">
-            <div class="error-content">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <span id="errorMsg">Something went wrong.</span>
-                <button class="error-close" onclick="closeError()">✕</button>
+                <div class="loading-progress-bar" id="progressBar" role="progressbar" aria-label="Analysis in progress"></div>
             </div>
         </div>
     </div>
@@ -240,8 +318,8 @@
     <footer class="footer">
         <div class="section-container">
             <div class="footer-content">
-                <div class="footer-brand">Resume<span>AI</span></div>
-                <p>Built with FastAPI + OpenAI GPT Models</p>
+                <div class="footer-brand">resume<span>ai</span></div>
+                <p>Your next step, made clearer.</p>
             </div>
         </div>
     </footer>

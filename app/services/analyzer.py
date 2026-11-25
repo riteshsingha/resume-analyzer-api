@@ -12,8 +12,11 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 SUPPORTED_MODELS = (
     "gpt-4o-mini",
+    "gpt-4.1-mini",
     "gpt-5-mini",
     "gpt-5.4-mini",
+    "gpt-5.4",
+    "gpt-5.4-nano",
 )
 
 

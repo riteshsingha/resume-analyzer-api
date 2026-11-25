@@ -7,7 +7,7 @@ An AI-powered resume analysis tool built with **FastAPI** and **GPT-4o-mini**. U
 ## ✨ Features
 
 - **Multi-format support** — PDF, DOCX, and TXT resumes
-- **AI-powered analysis** — Uses GPT-4o-mini to extract and evaluate resume content
+- **Selectable OpenAI models** — GPT-4o mini, GPT-4.1 mini, GPT-5 mini, GPT-5.4 mini, GPT-5.4, and GPT-5.4 nano
 - **Structured scoring** — Overall score out of 100 based on clarity, skills, achievements, education, and ATS compatibility
 - **ATS compatibility check** — Flags issues that may prevent the resume from passing applicant tracking systems
 - **Strengths & weaknesses** — Concise, specific feedback per resume
@@ -263,7 +263,7 @@ Expected output:
 | Layer     | Technology                        |
 |-----------|-----------------------------------|
 | Backend   | FastAPI, Python 3.11+             |
-| AI Model  | OpenAI GPT-4o-mini                |
+| AI Models | OpenAI GPT-4o mini, GPT-4.1 mini, GPT-5 mini, GPT-5.4 mini, GPT-5.4, GPT-5.4 nano |
 | PDF       | PyMuPDF (fitz)                    |
 | DOCX      | python-docx                       |
 | Validation| Pydantic v2                       |

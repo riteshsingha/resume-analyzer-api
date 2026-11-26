@@ -28,7 +28,6 @@ const themeToggleLabel = document.getElementById("themeToggleLabel");
 let selectedModel = "gpt-4o-mini";
 let selectedModelLabel = "GPT-4o mini";
 let latestAnalysis = null;
-let latestResumeDraft = null;
 
 // ========== Light / Dark Theme ==========
 function applyTheme(theme, savePreference) {
@@ -458,8 +457,6 @@ function renderResults(data) {
     renderFeedback(a);
     renderSuggestions(a);
     renderATS(a);
-    latestResumeDraft = data.improved_resume || null;
-    renderImprovedResume(latestResumeDraft);
     addResultCardToggles();
 
     setText("jsonOutput", JSON.stringify(data, null, 2));
@@ -470,137 +467,6 @@ function renderResults(data) {
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (rs) rs.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     }, 100);
-}
-
-function createDraftField(container, labelText, value, path, multiline) {
-    var field = document.createElement("label");
-    field.className = "resume-draft-field";
-    var label = document.createElement("span");
-    label.textContent = labelText;
-    var input = document.createElement(multiline ? "textarea" : "input");
-    input.className = "resume-draft-input";
-    input.dataset.draftPath = path;
-    input.value = Array.isArray(value) ? value.join("\n") : (value || "");
-    if (multiline) input.rows = Math.max(3, Math.min(8, String(input.value).split("\n").length + 1));
-    field.append(label, input);
-    container.appendChild(field);
-}
-
-function createDraftGroup(container, title) {
-    var group = document.createElement("fieldset");
-    group.className = "resume-draft-group";
-    var legend = document.createElement("legend");
-    legend.textContent = title;
-    group.appendChild(legend);
-    container.appendChild(group);
-    return group;
-}
-
-function renderImprovedResume(draft) {
-    var card = document.getElementById("improvedResumeCard");
-    var editor = document.getElementById("improvedResumeEditor");
-    if (!card || !editor || !draft) {
-        if (card) card.hidden = true;
-        return;
-    }
-    card.hidden = false;
-    editor.replaceChildren();
-
-    var contact = createDraftGroup(editor, "Contact information");
-    [
-        ["Name", "name"], ["Email", "email"], ["Phone", "phone"],
-        ["Location", "location"], ["LinkedIn", "linkedin"]
-    ].forEach(function (field) {
-        createDraftField(contact, field[0], draft.personal_info && draft.personal_info[field[1]], "personal_info." + field[1], false);
-    });
-
-    var summary = createDraftGroup(editor, "Professional summary");
-    createDraftField(summary, "Summary", draft.summary, "summary", true);
-
-    if ((draft.experience || []).length) {
-        var experienceGroup = createDraftGroup(editor, "Experience");
-        (draft.experience || []).forEach(function (item, index) {
-        var roleGroup = document.createElement("div");
-        roleGroup.className = "resume-draft-role";
-        experienceGroup.appendChild(roleGroup);
-        createDraftField(roleGroup, "Role", item.role, "experience." + index + ".role", false);
-        createDraftField(roleGroup, "Company", item.company, "experience." + index + ".company", false);
-        createDraftField(roleGroup, "Dates", item.duration, "experience." + index + ".duration", false);
-        createDraftField(roleGroup, "Achievements (one per line)", item.highlights || [], "experience." + index + ".highlights", true);
-        });
-    }
-
-    var certifications = createDraftGroup(editor, "Certifications");
-    createDraftField(certifications, "One certification per line", draft.certifications || [], "certifications", true);
-    var achievements = createDraftGroup(editor, "Achievements & recognition");
-    createDraftField(achievements, "One achievement per line", draft.achievements || [], "achievements", true);
-    var skills = createDraftGroup(editor, "Skills");
-    createDraftField(skills, "One skill per line", draft.skills || [], "skills", true);
-
-    if ((draft.education || []).length) {
-        var education = createDraftGroup(editor, "Education");
-        (draft.education || []).forEach(function (item, index) {
-        var educationItem = document.createElement("div");
-        educationItem.className = "resume-draft-role";
-        education.appendChild(educationItem);
-        createDraftField(educationItem, "Degree", item.degree, "education." + index + ".degree", false);
-        createDraftField(educationItem, "Institution", item.institution, "education." + index + ".institution", false);
-        createDraftField(educationItem, "Year", item.year, "education." + index + ".year", false);
-        createDraftField(educationItem, "GPA", item.gpa, "education." + index + ".gpa", false);
-        });
-    }
-}
-
-function getReviewedResumeDraft() {
-    var draft = JSON.parse(JSON.stringify(latestResumeDraft));
-    document.querySelectorAll("[data-draft-path]").forEach(function (input) {
-        var path = input.dataset.draftPath.split(".");
-        var value = input.value;
-        if (input.tagName === "TEXTAREA" && (path[0] === "skills" || path[0] === "certifications" || path[0] === "achievements" || path[0] === "experience" && path[2] === "highlights")) {
-            value = value.split("\n").map(function (item) { return item.trim(); }).filter(Boolean);
-        }
-        var target = draft;
-        for (var i = 0; i < path.length - 1; i++) target = target[path[i]];
-        target[path[path.length - 1]] = value;
-    });
-    return draft;
-}
-
-var downloadResumeBtn = document.getElementById("downloadResumeBtn");
-if (downloadResumeBtn) {
-    downloadResumeBtn.addEventListener("click", async function () {
-        if (!latestResumeDraft) return;
-        var status = document.getElementById("resumeDownloadStatus");
-        downloadResumeBtn.disabled = true;
-        status.textContent = "Preparing your editable DOCX…";
-        try {
-            var reviewedDraft = getReviewedResumeDraft();
-            var response = await fetch("/api/v1/resume-docx", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ resume: reviewedDraft })
-            });
-            if (!response.ok) {
-                var error = await response.json().catch(function () { return {}; });
-                throw new Error(error.detail || "The resume file could not be created.");
-            }
-            var blob = await response.blob();
-            var url = URL.createObjectURL(blob);
-            var link = document.createElement("a");
-            link.href = url;
-            link.download = ((reviewedDraft.personal_info && reviewedDraft.personal_info.name) || "improved")
-                .trim().replace(/[^a-z0-9_-]+/gi, "-").replace(/^-|-$/g, "") + "-resume.docx";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            status.textContent = "Your reviewed resume has been downloaded.";
-        } catch (error) {
-            status.textContent = error.message + " Please try again.";
-        } finally {
-            downloadResumeBtn.disabled = false;
-        }
-    });
 }
 
 function addResultCardToggles() {

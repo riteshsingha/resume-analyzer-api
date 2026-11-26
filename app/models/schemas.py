@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Optional
 
 class PersonalInfo(BaseModel):
@@ -20,16 +20,6 @@ class EducationItem(BaseModel):
     year: Optional[str] = None
     gpa: Optional[str] = None    
 
-class ResumeDraft(BaseModel):
-    """Editable, ATS-oriented resume content generated from the uploaded resume."""
-    personal_info: PersonalInfo
-    summary: str
-    experience: list[ExperienceItem]
-    certifications: list[str] = Field(default_factory=list)
-    achievements: list[str] = Field(default_factory=list)
-    skills: list[str]
-    education: list[EducationItem]
-
 class ResumeAnalysis(BaseModel):
     personal_info: PersonalInfo
     summary: str
@@ -47,5 +37,4 @@ class AnalyzeResponse(BaseModel):
     success: bool
     filename: str
     analysis: Optional[ResumeAnalysis] = None
-    improved_resume: Optional[ResumeDraft] = None
     error: Optional[str] = None

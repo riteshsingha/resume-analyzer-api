@@ -4,7 +4,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 from app.prompts.resume_prompt import SYSTEM_PROMPT, build_analysis_prompt
-from app.models.schemas import ResumeAnalysis
+from app.models.schemas import ResumeAnalysis, ResumeDraft
 
 load_dotenv()
 
@@ -20,7 +20,7 @@ SUPPORTED_MODELS = (
 )
 
 
-def analyze_resume(resume_text: str, model: str = "gpt-4o-mini") -> ResumeAnalysis:
+def analyze_resume(resume_text: str, model: str = "gpt-4o-mini") -> tuple[ResumeAnalysis, ResumeDraft]:
     """Send resume text to selected GPT model and return structured analysis."""
 
     max_chars = 15000
@@ -39,16 +39,18 @@ def analyze_resume(resume_text: str, model: str = "gpt-4o-mini") -> ResumeAnalys
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt}
             ],
-            max_completion_tokens=3000,
+            max_completion_tokens=5000,
             response_format={"type": "json_object"}
         )
 
         raw_content = response.choices[0].message.content
 
         parsed = json.loads(raw_content)
+        draft_data = parsed.pop("improved_resume")
         analysis = ResumeAnalysis(**parsed)
+        improved_resume = ResumeDraft(**draft_data)
 
-        return analysis
+        return analysis, improved_resume
     
     except json.JSONDecodeError as e:
         raise ValueError(f"LLM returned invalid JSON: {str(e)}\nRaw: {raw_content[:500]}")

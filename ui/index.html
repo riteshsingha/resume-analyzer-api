@@ -303,6 +303,21 @@
             <!-- ATS -->
             <div class="result-card" id="atsCard"></div>
 
+            <!-- Editable improved resume -->
+            <section class="result-card improved-resume-card" id="improvedResumeCard" aria-labelledby="improvedResumeTitle" hidden>
+                <div class="improved-resume-heading">
+                    <div>
+                        <p class="section-kicker">Your next draft</p>
+                        <h2 id="improvedResumeTitle">An improved resume, ready for your review</h2>
+                        <p>Edit any field below. The download is a standard, single-column DOCX you can continue editing in Word.</p>
+                    </div>
+                    <button class="resume-download-btn" id="downloadResumeBtn" type="button">Download editable DOCX</button>
+                </div>
+                <div class="resume-draft-note">AI suggestions are a starting point. Verify every detail before using your resume.</div>
+                <div id="improvedResumeEditor" class="improved-resume-editor"></div>
+                <p class="resume-download-status" id="resumeDownloadStatus" role="status" aria-live="polite"></p>
+            </section>
+
             <!-- JSON -->
             <details class="json-details">
                 <summary class="json-summary">

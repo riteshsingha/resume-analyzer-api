@@ -12,6 +12,8 @@ An AI-powered resume analysis tool built with **FastAPI** and **GPT-4o-mini**. U
 - **ATS compatibility check** — Flags issues that may prevent the resume from passing applicant tracking systems
 - **Strengths & weaknesses** — Concise, specific feedback per resume
 - **Improvement suggestions** — 3–7 actionable recommendations
+- **Editable improved resume** — Generates a fact-preserving rewrite from the review and lets the user edit the draft before download
+- **ATS-friendly DOCX export** — Creates an editable single-column Word document with standard section headings
 - **Frontend UI** — Clean drag-and-drop interface with results rendered inline
 - **Interactive docs** — Auto-generated Swagger UI at `/docs`
 
@@ -104,6 +106,8 @@ Open `ui/index.html` in your browser (or serve it via a local server like VS Cod
 
 Upload a resume file and receive a structured analysis.
 
+The response includes `improved_resume`, a complete resume draft organized into contact information, summary, experience, certifications, achievements, skills, and education. The web UI lets users review and edit these fields before exporting.
+
 **Request** — `multipart/form-data`
 
 | Field | Type   | Required | Description                    |
@@ -176,6 +180,7 @@ Upload a resume file and receive a structured analysis.
 | GET    | `/health`     | Health check                         |
 | GET    | `/debug/key`  | Verifies OpenAI API key is loaded    |
 | GET    | `/docs`       | Swagger UI (interactive API docs)    |
+| POST   | `/api/v1/resume-docx` | Create an editable DOCX from the reviewed resume draft |
 
 ---
 

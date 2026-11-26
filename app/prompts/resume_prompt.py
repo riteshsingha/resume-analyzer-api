@@ -7,63 +7,41 @@ You must respond ONLY with valid JSON
 """
 
 def build_analysis_prompt(resume_text: str) -> str:
-    return f"""Analyze the following resume throroughly and return a JSON object with EXACTLY
-     this structure:
+    return f"""Analyze the resume and return only one valid JSON object with these keys and types:
+{{
+  "personal_info": {{"name": "string or null", "email": "string or null", "phone": "string or null", "location": "string or null", "linkedin": "string or null"}},
+  "summary": "2-3 sentence current-resume summary",
+  "skills": ["skill"],
+  "experience": [{{"company": "string", "role": "string", "duration": "string", "highlights": ["string"]}}],
+  "education": [{{"institution": "string", "degree": "string", "year": "string or null", "gpa": "string or null"}}],
+  "overall_score": 75,
+  "strengths": ["specific strength"],
+  "weaknesses": ["specific gap"],
+  "improvement_suggestions": ["specific actionable recommendation"],
+  "ats_friendly": true,
+  "ats_tips": ["practical ATS tip"],
+  "improved_resume": {{
+    "personal_info": {{"name": "string or null", "email": "string or null", "phone": "string or null", "location": "string or null", "linkedin": "string or null"}},
+    "summary": "rewritten professional summary",
+    "experience": [{{"company": "string", "role": "string", "duration": "string", "highlights": ["rewritten achievement"]}}],
+    "certifications": ["certification from source"],
+    "achievements": ["award or recognition from source"],
+    "skills": ["relevant skill from source"],
+    "education": [{{"institution": "string", "degree": "string", "year": "string or null", "gpa": "string or null"}}]
+  }}
+}}
 
-     {{
-        "personal_info": {{
-            "name": "full name or null",
-            "email": "email or null",
-            "phone": "phone or null",
-            "location": "City/location or null",
-            "linkedin": "linkedin url or null",
-        }},
-        "summary": "A 2-3 sentences professional summary of the candidate based on the resume",
-        "skills": ["skil1","skill2", ....],
-        "experience": [
-            {{
-                "company": "Company Name",
-                "role": "job title",
-                "duration": "Start - End/Present"
-                "highlights": ["bullet point 1", "bullet point 2"]   // must be an array of strings, never a plain string
-            }}
-        ],
-        "education: [
-            {{
-                "institution": "University/College Name",
-                "degree": "Degree or Major",
-                "year": "Graduation Year or null",
-                "gpa": "GPA if mentioned or null"
-            }}
-        ],
-        "overall_score": 75,
-        "strengths": ["strength1", "strength2", ...],
-        "weaknesses": ["weakness1", "weakness2", ...],
-        "improvement_suggestions": [
-            "Specific, actionable suggestion 1",
-            "Specific, actionable suggestion 2"
-        ],
-        "ats_friendly": True,
-        "ats_tips": ["tip1", "tip2"]
-     }}
+Scoring criteria (100 points): clarity and formatting 20; relevant skills 20; quantified achievements 20; education 10; ATS compatibility 15; completeness 15.
 
-   
-SCORING CRITERIA (overall_score out of 100):
-- Clarity & formatting: 20 points
-- Relevant skills listed: 20 points  
-- Quantified achievements in experience: 20 points
-- Education details: 10 points
-- ATS compatibility: 15 points
-- Overall completeness: 15 points
+Rules:
+- Be specific. Include 3-5 strengths, 3-5 weaknesses, and 3-7 actionable suggestions.
+- Use empty arrays for sections that are not present in the source. Keep missing facts null or empty; do not guess.
+- Rewrite the resume to apply the suggestions, using concise, achievement-focused language and standard ATS section names.
+- Preserve facts and original chronology. Never invent employers, dates, credentials, skills, links, metrics, or accomplishments. Improve phrasing only without changing meaning.
+- The improved resume order is contact information, professional summary, experience, certifications, achievements, skills, education. Return its complete content, not commentary.
+- `highlights`, `certifications`, `achievements`, and `skills` must always be arrays of strings.
+- Return valid JSON only. No markdown or surrounding text.
 
-RULES:
-1. Be specific in suggestions — avoid generic advice like "add more details".
-2. If a section is missing from the resume, still include the key but note it's missing.
-3. Strengths and weaknesses should each have 3-5 items.
-4. Improvement suggestions should have 3-7 actionable items.
-5. Return ONLY the JSON object, nothing else.
-
---- RESUME START ---
+RESUME START
 {resume_text}
---- RESUME END ---  
-"""
+RESUME END"""
